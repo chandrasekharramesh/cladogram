@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lucy Malayalam · Tree of Life</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
+#app{display:flex;height:100vh}
+#wrap{flex:1;min-width:0;height:100%;overflow:auto;scrollbar-width:none;background:#000}
+#wrap::-webkit-scrollbar{display:none}
+#tree{display:block}
+#panel{width:34%;min-width:380px;padding:24px 26px;border-right:2px solid #1b6b3f;background:#000;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#logo{width:100%;max-width:300px;display:block;margin-bottom:4px}
+#rule{height:2px;background:linear-gradient(90deg,#3ddc84,rgba(61,220,132,0));margin-bottom:4px}
+#panel h1{margin:0;font-size:36px;color:#5eea8f;font-family:Bahnschrift,"Arial Narrow","Roboto Condensed",Oswald,system-ui,sans-serif;font-weight:700;letter-spacing:.5px}
+#time{font-size:20px;color:#b7ff4a}
+#desc{font-size:21px;line-height:1.4;color:#fff}
+#kids{font-size:17px;color:#86d9a3}
+#main{width:100%;max-height:300px;object-fit:contain;background:#000;border-radius:8px;display:none;cursor:zoom-in}
+#ex{font-size:16px;line-height:1.45;color:#e6efe9}
+#gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gal img{width:100%;height:130px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000}
+.mut{font-size:14px;color:#6f9a80}
+#hint{margin-top:auto;font-size:14px;color:#6f9a80}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#big img{max-width:95vw;max-height:88vh}
+#big div{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#b7ff4a;font-size:16px}
+path{fill:none;stroke:#1f7a45;stroke-width:3}
+path.glow{stroke:#b7ff4a;stroke-width:14;opacity:.2;filter:blur(4px)}
+path.hl{stroke:#b7ff4a;stroke-width:5;stroke-linecap:round;stroke-dasharray:18 12;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.node{cursor:pointer}
+.node circle{fill:#000;stroke:#2fbf71;stroke-width:3}
+.node.closed circle{fill:#2fbf71}
+.node.prim circle{stroke:#7bf1a8}
+.node.prim.closed circle{fill:#7bf1a8}
+.node.onp circle{stroke:#b7ff4a}
+.node text{font-size:22px;fill:#eafff1;paint-order:stroke;stroke:#000;stroke-width:5px}
+.node.prim text{font-size:26px;fill:#a8ffc4}
+.node.sel circle{stroke:#fff;fill:#b7ff4a}
+.node.sel text{fill:#b7ff4a;font-weight:700}
+.pulse{fill:none;stroke:#b7ff4a;stroke-width:3;animation:pulse 1.5s ease-out infinite}
+@keyframes pulse{from{r:14px;opacity:.9}to{r:36px;opacity:0}}
+</style></head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <img id="logo" alt="Lucy Malayalam" src="data:image/png;base64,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"><div id="rule"></div>
+    <h1 id="name"></h1><div id="time"></div><img id="main" alt=""><div id="desc"></div><div id="kids"></div>
+    <div id="ex"></div><div id="gal"></div><div class="mut" id="src"></div>
+    <div id="hint">Click a branch to open/close · Arrow keys move · E = open everything under the selected group · R = reset · M = sound on/off · Click any picture to enlarge, click again to close</div>
+  </aside>
+  <div id="wrap"><svg id="tree"></svg></div>
+</div>
+<div id="big"><img alt=""><div></div></div>
+<script>
+/* ===== THE DATA: edit here =====
+   N(name, time, short description, Wikipedia article title, [children])
+   Ga = billion years ago, Ma = million, ka = thousand (all approximate). */
+const N=(n,t,d,w,c)=>({n,t,d,w:w||n,c});
+const VERT=N("Vertebrates","~520 Ma · Subphylum","Animals with a backbone, descended from one Cambrian ancestor.","Vertebrate",[
+ N("Jawless fishes","~500 Ma","No true jaws. The earliest vertebrate lineages.","Agnatha",[
+  N("Lampreys","~360 Ma","Eel-like, with a round sucking mouth.","Lamprey"),
+  N("Hagfish","~400 Ma","Slime-producing scavengers with a skull but no vertebrae.","Hagfish")]),
+ N("Jawed vertebrates","~450 Ma","Jaws evolved from gill-arch supports and transformed predation.","Gnathostomata",[
+  N("Cartilaginous fishes","~440 Ma","Skeletons made of cartilage.","Chondrichthyes",[
+   N("Sharks","~420 Ma","Ancient predators with replaceable teeth.","Shark"),
+   N("Rays & skates","~250 Ma","Flattened bodies with wing-like fins.","Batoidea"),
+   N("Chimaeras","~400 Ma","Deep-sea 'ghost sharks'.","Chimaera")]),
+  N("Bony fishes","~425 Ma","Skeletons of true bone, with lungs or swim bladders.","Osteichthyes",[
+   N("Ray-finned fishes","~425 Ma","Over 30,000 species, the most diverse vertebrate group.","Actinopterygii",[
+    N("Sturgeons","~350 Ma","Large, ancient-looking fishes with bony plates.","Sturgeon"),
+    N("Teleosts","~300 Ma","The vast majority of living fishes: salmon, cod, seahorses.","Teleost")]),
+   N("Lobe-finned fishes","~415 Ma","Fleshy fins with an internal limb-like skeleton. Ancestors of land vertebrates.","Sarcopterygii",[
+    N("Coelacanths","~415 Ma","Deep-sea fishes thought extinct until 1938.","Coelacanth"),
+    N("Lungfishes","~410 Ma","Breathe air. Among the closest living fish relatives of tetrapods.","Lungfish"),
+    N("Tiktaalik","~375 Ma","Fossil 'fishapod' from Arctic Canada: neck, wrist-like fin bones, flat skull.","Tiktaalik"),
+    N("Tetrapods","~390 Ma","Four-limbed vertebrates. Fins became limbs with digits.","Tetrapod",[
+     N("Acanthostega","~365 Ma","Fossil from Greenland: eight-digit limbs and still had gills.","Acanthostega"),
+     N("Ichthyostega","~365 Ma","Fossil from Greenland: early limbed tetrapod with a fish-like tail.","Ichthyostega"),
+     N("Amphibians","~350 Ma","Most need water to reproduce.","Amphibian",[
+      N("Frogs & toads","~250 Ma","Tailless amphibians with powerful hind legs.","Frog"),
+      N("Salamanders","~290 Ma","Tailed amphibians, many able to regrow limbs.","Salamander"),
+      N("Caecilians","~250 Ma","Limbless, burrowing amphibians.","Gymnophiona")]),
+     N("Amniotes","~320 Ma","Eggs or embryos with protective membranes, freeing life from water.","Amniote",[
+      N("Mammals","~200 Ma · Class","Hair, milk, three middle-ear bones. Descended from synapsids, not dinosaurs.","Mammal",[
+       N("Monotremes","~180 Ma","Egg-laying mammals.","Monotreme",[
+        N("Platypus","~110 Ma","Venom spur, electroreception, bill.","Platypus"),
+        N("Echidnas","~50 Ma","Spiny, egg-laying anteaters.","Echidna")]),
+       N("Marsupials","~160 Ma","Young born tiny and develop in a pouch.","Marsupial"),
+       N("Placentals","~100 Ma","Young nourished in the womb by a placenta.","Eutheria",[
+        N("Elephants & relatives","~90 Ma","Afrotheria: elephants, manatees, hyraxes, aardvarks.","Afrotheria"),
+        N("Rodents & rabbits","~80 Ma","Continuously growing incisors.","Glires"),
+        N("Carnivorans","~60 Ma","Cats, dogs, bears, seals.","Carnivora"),
+        N("Whales & hoofed mammals","~65 Ma","Whales are nested inside the even-toed hoofed mammals.","Cetartiodactyla"),
+        N("Primates","~75 Ma · Order","Grasping hands, forward-facing eyes, large brains. Our own order.","Primate",[
+         N("Lemurs & lorises","~63 Ma","Strepsirrhines: wet nose, mostly nocturnal or island-bound.","Strepsirrhini",[
+          N("Lemurs","~55 Ma","Found only on Madagascar.","Lemur")]),
+         N("Tarsiers","~58 Ma","Tiny, huge-eyed leapers of Southeast Asia.","Tarsier"),
+         N("Simians","~43 Ma","Simiiformes: monkeys and apes, with larger brains and a dry nose.","Simian",[
+          N("New World monkeys","~35 Ma","Americas. Many have prehensile tails.","New World monkey"),
+          N("Catarrhines","~30 Ma","Old World monkeys and apes share this common ancestor. Humans belong here as apes, not as Old World monkeys.","Catarrhini",[
+          N("Old World monkeys","~25 Ma","Africa and Asia: baboons, macaques, colobus. Sister group of the apes.","Old World monkey"),
+          N("Apes","~25 Ma","No tail. Broad chest, mobile shoulders.","Ape",[
+           N("Gibbons","~20 Ma","Lesser apes of Asia, masters of brachiation.","Gibbon"),
+           N("Great apes (Hominidae)","~15 Ma · Family","Orangutans, gorillas, chimpanzees, bonobos and humans.","Hominidae",[
+            N("Orangutans","~14 Ma","Asian great apes. Our most distant great-ape cousins.","Orangutan"),
+            N("Gorillas","~9 Ma","Largest living primates.","Gorilla"),
+            N("Chimpanzees & bonobos","~7 Ma","Our closest living relatives (about 98.8% DNA similarity).","Pan (genus)"),
+            N("Hominins (human line)","~7 Ma","All species on our side of the split from chimpanzees.","Hominini",[
+             N("Sahelanthropus","~7 Ma","Skull 'Toumaï' from Chad. Possibly an upright walker.","Sahelanthropus"),
+             N("Orrorin","~6 Ma","Kenya. Thigh bones suggest upright walking.","Orrorin"),
+             N("Ardipithecus","~4.4 Ma","'Ardi' from Ethiopia: walked upright but kept a grasping big toe.","Ardipithecus"),
+             N("Australopiths","~4 Ma","Upright, small-brained 'southern apes'. A grade of species, not one clade.","Australopithecus",[
+              N("A. anamensis","4.2 to 3.8 Ma","Kenya and Ethiopia. Early australopith with a knee adapted for walking.","Australopithecus anamensis"),
+              N("A. afarensis","3.9 to 2.9 Ma","'Lucy' (Ethiopia) and the Laetoli footprints (Tanzania).","Australopithecus afarensis"),
+              N("A. africanus","~3 to 2 Ma","'Taung Child' from South Africa, found 1924.","Australopithecus africanus"),
+              N("A. sediba","~2 Ma","Malapa, South Africa. A mosaic of australopith and Homo features.","Australopithecus sediba")]),
+             N("Paranthropus","2.7 to 1.2 Ma","'Robust' australopiths with huge jaws and chewing muscles.","Paranthropus"),
+             N("Genus Homo","~2.8 Ma · Genus","Bigger brains, tools, and eventually fire, language and culture.","Homo",[
+              N("H. habilis","2.4 to 1.4 Ma","'Handy man'. Associated with early stone tools.","Homo habilis"),
+              N("H. rudolfensis","~2.4 to 1.8 Ma","Large-brained early Homo from Lake Turkana, Kenya.","Homo rudolfensis"),
+              N("H. erectus","1.9 Ma to ~110 ka","First long-limbed, human-proportioned species. Spread out of Africa to Asia.","Homo erectus"),
+              N("H. heidelbergensis","~700 to 200 ka","Large-brained. Often considered ancestral to Neanderthals and possibly modern humans.","Homo heidelbergensis"),
+              N("Neanderthals","~400 to 40 ka","Europe and western Asia. Interbred with modern humans.","Neanderthal"),
+              N("Denisovans","~?? to 30 ka","Known mostly from DNA and a few fossils from Siberia and Tibet.","Denisovan"),
+              N("H. naledi","335 to 236 ka","Rising Star Cave, South Africa. Small brain, surprisingly late date.","Homo naledi"),
+              N("H. floresiensis","~100 to 50 ka","'Hobbit' of Flores, Indonesia.","Homo floresiensis"),
+              N("H. luzonensis","~67 ka","Callao Cave, Philippines.","Homo luzonensis"),
+              N("Homo sapiens","~300 ka to now · Species","Modern humans. Oldest fossils from Jebel Irhoud, Morocco.","Homo sapiens")])
+            ])])])])])])])]),
+      N("Reptiles & birds","~320 Ma","The other half of the amniote tree.","Sauropsida",[
+       N("Lizards, snakes & tuatara","~280 Ma","Lepidosaurs. The tuatara is the last of its lineage.","Lepidosauria",[
+        N("Lizards","~200 Ma","Most diverse living reptile group.","Lizard"),
+        N("Snakes","~120 Ma","Descended from lizards that lost their limbs.","Snake"),
+        N("Tuatara","~250 Ma","Sole survivor of the Rhynchocephalia.","Tuatara")]),
+       N("Turtles","~220 Ma","Shell formed from expanded ribs.","Turtle"),
+       N("Archosaurs","~250 Ma","Crocodilians, dinosaurs and birds.","Archosaur",[
+        N("Crocodilians","~200 Ma","Closest living relatives of birds.","Crocodilia"),
+        N("Dinosaurs","~230 Ma","Dominated land for 160 million years.","Dinosaur",[
+         N("Tyrannosaurus","~68 Ma","Giant theropod. Closely related to the lineage leading to birds.","Tyrannosaurus"),
+         N("Birds","~165 Ma · Class Aves","Living theropod dinosaurs.","Bird",[
+          N("Archaeopteryx","~150 Ma","Famous fossil with feathers, teeth and a long bony tail.","Archaeopteryx"),
+          N("Modern birds","~70 Ma","Toothless, beaked, ~10,000 species.","Neornithes")])])])])
+     ])])])])])]);
+
+
+const DATA=N("Life (LUCA)","~4 Ga","The Last Universal Common Ancestor: the population of cells all living things descend from. Ga = billion years ago. Early dates are very uncertain.","Last universal common ancestor",[
+ N("Bacteria","~3.5 Ga · Domain","Single-celled prokaryotes with no nucleus, living in every habitat on Earth.","Bacteria",[
+  N("Cyanobacteria","~2.7 Ga","Oxygen-producing photosynthesisers. They caused the Great Oxidation Event, and later became chloroplasts.","Cyanobacteria"),
+  N("Proteobacteria","~2.5 Ga","Huge group including E. coli. One alphaproteobacterium became our mitochondria.","Pseudomonadota"),
+  N("Firmicutes","~2.5 Ga","Gram-positive bacteria: Bacillus, Clostridium and many gut bacteria.","Bacillota"),
+  N("Spirochetes","~2.5 Ga","Corkscrew-shaped bacteria, including the agents of syphilis and Lyme disease.","Spirochaete")]),
+ N("Archaea","~3.5 Ga · Domain","Single-celled prokaryotes, often in extreme habitats. Current evidence places eukaryotes as having arisen from within this group.","Archaea",[
+  N("Methanogens & halophiles","~3 Ga","Euryarchaeota: methane producers and salt lovers.","Euryarchaeota"),
+  N("Thermoproteota","~3 Ga","Heat- and acid-loving archaea such as Sulfolobus.","Thermoproteota"),
+  N("Asgard archaea","~2.2 Ga","Closest known relatives of eukaryotes, with proteins once thought unique to eukaryotic cells.","Asgard archaea")]),
+ N("Eukarya","~2 Ga · Domain","Cells with a nucleus and mitochondria. Arose when an archaeon took in an alphaproteobacterium.","Eukaryote",[
+  N("Excavates","~1.5 Ga","Single-celled: Giardia, Euglena, trypanosomes. The grouping is debated.","Excavata"),
+  N("Amoebozoa","~1.4 Ga","Amoebae and slime moulds.","Amoebozoa"),
+  N("SAR group","~1.3 Ga","Stramenopiles, Alveolates and Rhizaria.","SAR supergroup",[
+   N("Stramenopiles","~1.2 Ga","Kelp, diatoms and water moulds.","Stramenopiles"),
+   N("Alveolates","~1.2 Ga","Ciliates, dinoflagellates and the malaria parasite.","Alveolata"),
+   N("Rhizaria","~1.2 Ga","Foraminifera and radiolarians with intricate shells.","Rhizaria")]),
+  N("Plants & algae","~1.5 Ga","Archaeplastida: cells with chloroplasts from an ancient cyanobacterium.","Archaeplastida",[
+   N("Red algae","~1.2 Ga","Includes the seaweed used for nori and agar.","Red algae"),
+   N("Green algae","~1 Ga","Ancestors of land plants.","Green algae"),
+   N("Land plants","~470 Ma","Moved from water onto land.","Embryophyte",[
+    N("Mosses","~470 Ma","No true roots or vascular tissue.","Moss"),
+    N("Ferns","~400 Ma","Vascular plants that reproduce by spores.","Fern"),
+    N("Conifers & gymnosperms","~310 Ma","Naked seeds: pines, cycads, ginkgo.","Gymnosperm"),
+    N("Flowering plants","~140 Ma","Flowers and fruit. Over 300,000 species.","Flowering plant")])]),
+  N("Opisthokonts","~1.2 Ga","Fungi, animals and their single-celled relatives.","Opisthokont",[
+   N("Fungi","~1 Ga · Kingdom","Mushrooms, yeasts and moulds. Closer relatives of animals than of plants.","Fungus"),
+   N("Choanoflagellates","~800 Ma","Single-celled or colonial. The closest living relatives of animals.","Choanoflagellate"),
+   N("Animals","~700 Ma · Kingdom","Multicellular, heterotrophic, with collagen and a body plan built from embryonic layers.","Animal",[
+    N("Sponges","~700 Ma","Simple animals with no true tissues.","Sponge"),
+    N("Comb jellies","~700 Ma","Ctenophores. Whether sponges or comb jellies branch off first is still debated.","Ctenophora"),
+    N("Cnidarians","~650 Ma","Jellyfish, corals and sea anemones with stinging cells.","Cnidaria"),
+    N("Bilaterians","~600 Ma","Animals with left-right symmetry and a front and back end.","Bilateria",[
+     N("Protostomes","~580 Ma","The mouth forms first in the embryo.","Protostome",[
+      N("Mollusks","~540 Ma","Snails, clams, squid and octopus.","Mollusca"),
+      N("Annelids","~540 Ma","Segmented worms such as earthworms and leeches.","Annelid"),
+      N("Arthropods","~540 Ma","Jointed legs and an exoskeleton. The most species-rich animal phylum.","Arthropod",[
+       N("Insects","~480 Ma","Six legs, three body parts. Over a million named species.","Insect"),
+       N("Spiders & relatives","~500 Ma","Chelicerates: spiders, scorpions, horseshoe crabs.","Chelicerata"),
+       N("Crustaceans","~500 Ma","Crabs, shrimp, barnacles.","Crustacean")])]),
+     N("Deuterostomes","~570 Ma","The anus forms first in the embryo. Our own side of the animal tree.","Deuterostome",[
+      N("Echinoderms","~540 Ma","Starfish, sea urchins. Five-fold adult symmetry.","Echinoderm"),
+      N("Hemichordates","~540 Ma","Acorn worms. Have gill slits like chordates.","Hemichordate"),
+      N("Chordates","~540 Ma · Phylum","Notochord, dorsal nerve cord and pharyngeal slits at some stage of life.","Chordate",[
+       N("Tunicates","~520 Ma","Sea squirts. Larvae have a notochord, adults lose it.","Tunicate"),
+       N("Lancelets","~520 Ma","Amphioxus. A fish-like filter feeder, a good model of the vertebrate ancestor.","Lancelet"),
+       VERT])])])])])])]);
+
+/* ===== Code below draws and controls the tree. No need to edit. ===== */
+
+/* ===== SOUND (synthesised, no audio files needed). Change SOUND.volume (0 to 1) to taste. ===== */
+const SOUND={on:true,volume:0.3};
+let AC=null,master=null;
+function ac(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain();master.gain.value=SOUND.volume;
+  const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);}catch(e){AC=null;}}
+ if(AC&&AC.state==='suspended')AC.resume();
+ return AC;}
+const PENT=[0,2,4,7,9];
+const hz=d=>{const i=Math.min(Math.max(d,0),14);return 220*Math.pow(2,(PENT[i%5]+12*Math.floor(i/5))/12);};
+function tone(f,t0,dur,type,gain,f2){
+ if(!SOUND.on)return;const a=ac();if(!a)return;
+ const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);}
+/* Deeper in the tree = higher note, on a pentatonic scale, so going toward humans sounds like climbing. */
+function sfx(kind,d){
+ const f=hz(d||0);
+ if(kind==='open'){tone(f,0,.2,'sine',.5,f*1.5);tone(f*2,.06,.24,'triangle',.25,f*3);}
+ else if(kind==='close'){tone(f*1.5,0,.2,'sine',.5,f);tone(f,.05,.22,'triangle',.25,f*.67);}
+ else if(kind==='leaf'){tone(f*2,0,.55,'sine',.5);tone(f*4,0,.3,'triangle',.12);}
+ else if(kind==='move'){tone(f*2,0,.07,'square',.07);}
+ else if(kind==='all'){for(let i=0;i<6;i++)tone(hz((d||0)+i),i*.06,.28,'triangle',.3);}
+ else if(kind==='reset'){for(let i=5;i>=0;i--)tone(hz(i),(5-i)*.05,.22,'sine',.3);}
+ else if(kind==='zoom'){tone(180,0,.2,'sine',.4,420);}
+ else if(kind==='mute'){tone(440,0,.08,'sine',.3);}
+}
+const svg=document.getElementById('tree'),wrap=document.getElementById('wrap');
+let root=DATA,sel=root,nodes=[],all=[];
+(function init(n,p,pr){n.p=p;n.open=false;n.prim=pr||n.n==='Primates';all.push(n);(n.c||[]).forEach(k=>init(k,n,n.prim));})(root,null,false);
+root.open=true;
+
+function layout(){let row=0;nodes=[];
+ (function go(n,d){n.depth=d;const k=n.open&&n.c?n.c:[];
+  if(!k.length)n.y=row++;else{k.forEach(x=>go(x,d+1));n.y=(k[0].y+k[k.length-1].y)/2;}
+  nodes.push(n);})(root,0);return row;}
+
+function render(){
+ const rows=layout(),RH=62,CW=210,PAD=34;
+ const maxD=Math.max(...nodes.map(n=>n.depth));
+ const W=(maxD+1)*CW+420,H=rows*RH+PAD*2;
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const X=n=>PAD+n.depth*CW,Y=n=>PAD+n.y*RH;
+ const onP=new Set();for(let p=sel;p;p=p.p)onP.add(p);
+ let a='',b='',c='';
+ nodes.forEach(n=>{if(n.open)n.c.forEach(k=>{
+  const d=`M${X(n)} ${Y(n)}V${Y(k)}H${X(k)}`;
+  if(onP.has(k))b+=`<path class="glow" d="${d}"/><path class="hl" d="${d}"/>`;else a+=`<path d="${d}"/>`;});});
+ nodes.forEach(n=>{
+  const cls='node'+(n===sel?' sel':'')+(n.c&&!n.open?' closed':'')+(n.prim?' prim':'')+(onP.has(n)&&n!==sel?' onp':'');
+  c+=`<g class="${cls}" data-i="${all.indexOf(n)}">${n===sel?`<circle class="pulse" cx="${X(n)}" cy="${Y(n)}" r="14"/>`:''}<circle cx="${X(n)}" cy="${Y(n)}" r="${n===sel?14:10}"/><text x="${X(n)+16}" y="${Y(n)-14}">${n.n}${n.c&&!n.open?' +':''}</text></g>`;});
+ svg.innerHTML=a+b+c;
+ wrap.scrollTo({left:Math.max(0,X(sel)-260),top:Math.max(0,Y(sel)-wrap.clientHeight/2),behavior:'smooth'});
+ document.getElementById('name').textContent=sel.n;
+ document.getElementById('time').textContent=sel.t||'';
+ document.getElementById('desc').textContent=sel.d||'';
+ document.getElementById('kids').textContent=sel.c?'Branches into: '+sel.c.map(k=>k.n).join(' · '):'';
+ loadWiki(sel);
+}
+
+/* ---- Wikipedia: summary text + main picture + gallery ---- */
+const cache={};let tok=0;
+const $=id=>document.getElementById(id);
+const big=(u,t)=>{$('big').firstElementChild.src=u;$('big').lastElementChild.textContent=t||'';$('big').style.display='flex';sfx('zoom');};
+const bigU=u=>u.replace(/\/\d+px-/,'/1280px-');
+async function loadWiki(n){
+ const my=++tok;
+ $('ex').textContent='Loading from Wikipedia…';$('gal').innerHTML='';$('main').style.display='none';$('src').textContent='';
+ try{
+  let r=cache[n.w];
+  if(!r){
+   const t=encodeURIComponent(n.w.replace(/ /g,'_'));
+   const [s,g]=await Promise.all([
+    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+t).then(x=>x.json()),
+    fetch('https://en.wikipedia.org/w/api.php?action=query&generator=images&gimlimit=40&prop=imageinfo&iiprop=url&iiurlwidth=420&format=json&origin=*&titles='+t).then(x=>x.json())]);
+   const imgs=Object.values((g.query||{}).pages||{})
+    .filter(p=>p.imageinfo&&p.imageinfo[0].thumburl&&/\.(jpe?g|png)$/i.test(p.title)&&!/Commons-logo|Question_book|Symbol|Flag|Ambox|Wiki|Portal|Edit-|Padlock|Nuvola|Crystal|Decrease|Increase/i.test(p.title))
+    .slice(0,8).map(p=>({u:p.imageinfo[0].thumburl,t:p.title.replace(/^File:/,'').replace(/\.\w+$/,'').replace(/_/g,' ')}));
+   r=cache[n.w]={m:s.thumbnail&&s.thumbnail.source,e:s.extract||'',imgs};
+  }
+  if(my!==tok)return;
+  $('ex').textContent=r.e.length>420?r.e.slice(0,420).replace(/\s\S*$/,'')+'…':r.e;
+  if(r.m){const m=$('main');m.src=r.m.replace(/\/\d+px-/,'/600px-');m.style.display='block';m.onclick=()=>big(bigU(m.src),n.n);}
+  r.imgs.forEach(i=>{const im=document.createElement('img');im.src=i.u;im.alt=i.t;im.title=i.t;im.loading='lazy';im.onclick=()=>big(bigU(i.u),i.t);$('gal').appendChild(im);});
+  $('src').textContent='Text and images: Wikipedia / Wikimedia Commons (various open licences). Hover a picture for its file name.';
+ }catch(e){if(my===tok)$('ex').textContent='Could not reach Wikipedia (check internet connection).';}
+}
+
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(!g)return;
+ const n=all[+g.dataset.i];if(n.c)n.open=!n.open;if(!n.open)shut(n);sel=n;sfx(n.c?(n.open?'open':'close'):'leaf',n.depth);render();});
+$('big').onclick=()=>{$('big').style.display='none';};
+function shut(n){(n.c||[]).forEach(k=>{k.open=false;shut(k);});}
+function openAll(n){if(n.c){n.open=true;n.c.forEach(openAll);}}
+
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();let snd=null;
+ if(k==='escape'){$('big').style.display='none';return;}
+ if(k==='m'){SOUND.on=!SOUND.on;if(SOUND.on)sfx('mute');return;}
+ if(k==='arrowright'||k==='enter'||k===' '){
+  if(sel.c&&!sel.open){sel.open=true;snd='open';}
+  else if(sel.c&&sel.open&&k==='arrowright'){sel=sel.c[0];snd='move';}
+  else if(k!=='arrowright'&&sel.c){sel.open=false;shut(sel);snd='close';}
+ }else if(k==='arrowleft'){
+  if(sel.open){sel.open=false;shut(sel);snd='close';}else if(sel.p){sel=sel.p;snd='move';}
+ }else if(k==='arrowup'||k==='arrowdown'){
+  if(sel.p){const s=sel.p.c,i=s.indexOf(sel)+(k==='arrowdown'?1:-1);if(s[i]){sel=s[i];snd='move';}}
+ }else if(k==='e'){openAll(sel);snd='all';}
+ else if(k==='r'){all.forEach(n=>n.open=false);root.open=true;sel=root;snd='reset';}
+ else return;
+ if(snd==='move'&&!sel.c)snd='leaf';
+ if(snd)sfx(snd,sel.depth||0);
+ e.preventDefault();render();});
+render();
+</script>
+</body></html>
